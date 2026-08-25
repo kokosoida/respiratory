@@ -1,617 +1,778 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Respiratory muscle weakness calculator</title>
+    <title>Калькулятор силы дыхательных мышц</title>
     <style>
+        :root {
+            --page: #eef3f0;
+            --surface: #ffffff;
+            --surface-muted: #f6f8f7;
+            --text: #17201b;
+            --muted: #627069;
+            --line: #dbe4df;
+            --primary: #0d6f8f;
+            --primary-strong: #0a566f;
+            --danger: #b42318;
+            --danger-bg: #fff0ed;
+            --ok: #157347;
+            --ok-bg: #eaf7ef;
+            --shadow: 0 18px 42px rgba(23, 32, 27, 0.12);
+        }
+
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                linear-gradient(180deg, rgba(13, 111, 143, 0.08), transparent 260px),
+                var(--page);
+            color: var(--text);
         }
 
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-            max-width: 1200px;
-            width: 100%;
+        .page {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 32px 0;
+        }
+
+        .calculator {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        header {
+            padding: 28px 32px 20px;
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
         }
 
         h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 2.5rem;
-            font-weight: 300;
+            margin: 0 0 8px;
+            font-size: clamp(1.6rem, 3vw, 2.35rem);
+            line-height: 1.15;
+            font-weight: 700;
+            letter-spacing: 0;
         }
 
-        .form-grid {
+        .subtitle {
+            margin: 0;
+            max-width: 760px;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 28px 32px 32px;
+        }
+
+        .input-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+            grid-template-columns: minmax(250px, 0.95fr) minmax(320px, 1.3fr);
+            gap: 24px;
+            align-items: start;
         }
 
-        .input-section {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-            border-left: 4px solid #667eea;
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface-muted);
+            padding: 20px;
         }
 
-        .results-section {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-            border-left: 4px solid #764ba2;
+        .panel h2,
+        .results h2,
+        .formula-panel h2 {
+            margin: 0 0 16px;
+            font-size: 1.15rem;
+            line-height: 1.25;
+            letter-spacing: 0;
         }
 
-        .measured-section {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-            border-left: 4px solid #28a745;
+        .field {
+            margin-bottom: 16px;
         }
 
-        .zscore-section {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-            border-left: 4px solid #dc3545;
-            margin-top: 30px;
+        .field:last-child {
+            margin-bottom: 0;
         }
 
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
+        label,
+        .field-label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
-            font-size: 1.1rem;
+            margin-bottom: 7px;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.97rem;
         }
 
         input[type="number"] {
             width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid #cfdad4;
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text);
             font-size: 1rem;
-            transition: border-color 0.3s ease;
         }
 
         input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 111, 143, 0.16);
             outline: none;
-            border-color: #667eea;
         }
 
-        /* Hide spinner arrows */
-        input[type="number"]::-webkit-outer-spin-button,
-        input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
             margin: 0;
+            -webkit-appearance: none;
         }
 
         input[type="number"] {
             -moz-appearance: textfield;
         }
 
-        .gender-group {
-            display: flex;
-            gap: 15px;
-            margin-top: 8px;
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
 
-        .gender-option {
-            flex: 1;
-            position: relative;
-        }
-
-        .gender-option input[type="radio"] {
+        .segmented input {
             position: absolute;
             opacity: 0;
+            pointer-events: none;
+        }
+
+        .segmented label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            margin: 0;
+            padding: 10px 12px;
+            border: 1px solid #cfdad4;
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text);
             cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
-        .gender-option label {
-            display: block;
-            padding: 12px 20px;
-            background: #e9ecef;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 0;
-            font-weight: 500;
+        .segmented input:focus-visible + label {
+            box-shadow: 0 0 0 3px rgba(13, 111, 143, 0.16);
         }
 
-        .gender-option input[type="radio"]:checked + label {
-            background: #667eea;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        .segmented input:checked + label {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #ffffff;
         }
 
-        .results-grid {
+        .actual-grid {
             display: grid;
-            gap: 20px;
-            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
         }
 
-        .result-item {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            border: 2px solid #e9ecef;
-            text-align: center;
-            transition: transform 0.3s ease;
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
         }
 
-        .result-item:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .result-label {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .result-value {
-            font-size: 2rem;
+        button {
+            min-height: 44px;
+            padding: 10px 18px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 0.98rem;
             font-weight: 700;
-            color: #667eea;
-            margin-bottom: 5px;
-        }
-
-        .result-unit {
-            font-size: 0.9rem;
-            color: #666;
-            font-weight: 500;
-        }
-
-        .calculate-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.3s ease;
-            margin-top: 20px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
-        .calculate-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        .primary-button {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .primary-button:hover {
+            background: var(--primary-strong);
+        }
+
+        .secondary-button {
+            background: var(--surface);
+            border-color: #cfdad4;
+            color: var(--text);
+        }
+
+        .secondary-button:hover {
+            border-color: var(--primary);
+            color: var(--primary-strong);
         }
 
         .error-message {
-            color: #dc3545;
-            font-size: 0.9rem;
-            margin-top: 5px;
             display: none;
+            margin-top: 7px;
+            color: var(--danger);
+            font-size: 0.88rem;
+            line-height: 1.35;
         }
 
-        .section-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 20px;
-            text-align: center;
+        .error-message.visible {
+            display: block;
         }
 
-        .zscore-result {
-            margin-top: 10px;
-            padding: 8px 12px;
-            border-radius: 5px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-align: center;
+        .results {
+            margin-top: 24px;
         }
 
-        .zscore-normal {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .zscore-mild {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .zscore-moderate {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .zscore-severe {
-            background: #f5c6cb;
-            color: #721c24;
-        }
-
-        .formulas-section {
-            background: #f8f9fa;
-            padding: 30px;
-            border-radius: 15px;
-            margin-top: 30px;
-            border-left: 4px solid #6c757d;
-        }
-
-        .formula-item {
-            margin-bottom: 15px;
-            padding: 10px;
-            background: white;
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--line);
             border-radius: 8px;
-            font-family: 'Courier New', monospace;
+            background: var(--surface);
         }
 
-        .formula-title {
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #333;
+        table {
+            width: 100%;
+            min-width: 860px;
+            border-collapse: collapse;
         }
 
-        @media (max-width: 1024px) {
-            .form-grid {
+        th,
+        td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #edf5f2;
+            color: #26362f;
+            font-size: 0.86rem;
+            text-transform: uppercase;
+            letter-spacing: 0;
+        }
+
+        td {
+            font-size: 0.98rem;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .parameter {
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            min-height: 30px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .status-normal {
+            background: var(--ok-bg);
+            color: var(--ok);
+        }
+
+        .status-reduced {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .status-empty {
+            background: #eef1f0;
+            color: var(--muted);
+        }
+
+        .formula-panel {
+            margin-top: 24px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface-muted);
+        }
+
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .formula-card {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .formula-card h3 {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            line-height: 1.25;
+        }
+
+        .formula-card p,
+        .formula-card li {
+            color: var(--muted);
+            line-height: 1.48;
+        }
+
+        .formula-card p {
+            margin: 0;
+        }
+
+        .formula-card ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .formula-card li + li {
+            margin-top: 6px;
+        }
+
+        .source-note {
+            margin-top: 16px;
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 900px) {
+            .input-grid,
+            .formula-grid {
                 grid-template-columns: 1fr;
-                gap: 20px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100% - 20px, 1180px);
+                padding: 10px 0;
             }
 
-            .container {
-                padding: 20px;
+            header,
+            .content {
+                padding: 20px 16px;
             }
 
-            h1 {
-                font-size: 2rem;
+            .panel,
+            .formula-panel {
+                padding: 16px;
             }
 
-            .gender-group {
+            .actual-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-row {
                 flex-direction: column;
-                gap: 10px;
+            }
+
+            button {
+                width: 100%;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Respiratory muscle weakness calculator</h1>
+    <main class="page">
+        <section class="calculator" aria-labelledby="page-title">
+            <header>
+                <h1 id="page-title">Калькулятор оценки силы дыхательных мышц</h1>
+                <p class="subtitle">Расчёт должных значений, LLN, процента от должного и Z-score для MIP, MEP и SNIP по полу, возрасту, BMI и фактическим измерениям.</p>
+            </header>
 
-        <div class="form-grid">
-            <div class="input-section">
-                <h2 class="section-title">Patient Information</h2>
+            <div class="content">
+                <form id="calculator-form" novalidate>
+                    <div class="input-grid">
+                        <section class="panel" aria-labelledby="patient-title">
+                            <h2 id="patient-title">Входные данные</h2>
 
-                <div class="form-group">
-                    <label>Gender</label>
-                    <div class="gender-group">
-                        <div class="gender-option">
-                            <input type="radio" id="male" name="gender" value="male">
-                            <label for="male">Man</label>
-                        </div>
-                        <div class="gender-option">
-                            <input type="radio" id="female" name="gender" value="female">
-                            <label for="female">Woman</label>
-                        </div>
+                            <div class="field">
+                                <span class="field-label">Пол</span>
+                                <div class="segmented" role="radiogroup" aria-label="Пол">
+                                    <input type="radio" id="gender-male" name="gender" value="male" checked>
+                                    <label for="gender-male">Мужской</label>
+
+                                    <input type="radio" id="gender-female" name="gender" value="female">
+                                    <label for="gender-female">Женский</label>
+                                </div>
+                                <div class="error-message" id="gender-error">Выберите пол.</div>
+                            </div>
+
+                            <div class="field">
+                                <label for="age">Возраст, лет</label>
+                                <input type="number" id="age" min="18" max="85" step="1" inputmode="numeric" placeholder="18-85">
+                                <div class="error-message" id="age-error">Введите возраст от 18 до 85 лет.</div>
+                            </div>
+
+                            <div class="field">
+                                <label for="bmi">Индекс массы тела (BMI), кг/м²</label>
+                                <input type="number" id="bmi" min="1" step="0.1" inputmode="decimal" placeholder="Например, 24.5">
+                                <div class="error-message" id="bmi-error">Введите положительное значение BMI.</div>
+                            </div>
+                        </section>
+
+                        <section class="panel" aria-labelledby="actual-title">
+                            <h2 id="actual-title">Фактические значения</h2>
+
+                            <div class="actual-grid">
+                                <div class="field">
+                                    <label for="actual-mip">MIP, cmH₂O</label>
+                                    <input type="number" id="actual-mip" min="0" step="0.1" inputmode="decimal" placeholder="Факт. MIP">
+                                </div>
+
+                                <div class="field">
+                                    <label for="actual-mep">MEP, cmH₂O</label>
+                                    <input type="number" id="actual-mep" min="0" step="0.1" inputmode="decimal" placeholder="Факт. MEP">
+                                </div>
+
+                                <div class="field">
+                                    <label for="actual-snip">SNIP, cmH₂O</label>
+                                    <input type="number" id="actual-snip" min="0" step="0.1" inputmode="decimal" placeholder="Факт. SNIP">
+                                </div>
+                            </div>
+
+                            <div class="button-row">
+                                <button type="submit" class="primary-button">Рассчитать</button>
+                                <button type="button" class="secondary-button" id="reset-button">Очистить</button>
+                            </div>
+                        </section>
                     </div>
-                    <div class="error-message" id="gender-error">Please select gender</div>
-                </div>
+                </form>
 
-                <div class="form-group">
-                    <label for="age">Age (years)</label>
-                    <input type="number" id="age" min="1" max="120" placeholder="Enter age">
-                    <div class="error-message" id="age-error">Please enter a valid positive age</div>
-                </div>
+                <section class="results" aria-labelledby="results-title">
+                    <h2 id="results-title">Результаты</h2>
 
-                <div class="form-group">
-                    <label for="bmi">Body Mass Index (BMI)</label>
-                    <input type="number" id="bmi" min="10" max="50" step="0.1" placeholder="Enter BMI">
-                    <div class="error-message" id="bmi-error">Please enter a valid positive BMI</div>
-                </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Показатель</th>
+                                    <th>Должное значение</th>
+                                    <th>LLN</th>
+                                    <th>Фактическое значение</th>
+                                    <th>% от должного</th>
+                                    <th>Z-score</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                                <tr>
+                                    <td class="parameter">MIP</td>
+                                    <td data-field="mip-predicted">--</td>
+                                    <td data-field="mip-lln">--</td>
+                                    <td data-field="mip-actual">--</td>
+                                    <td data-field="mip-percent">--</td>
+                                    <td data-field="mip-zscore">--</td>
+                                    <td data-field="mip-status"><span class="status status-empty">--</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="parameter">MEP</td>
+                                    <td data-field="mep-predicted">--</td>
+                                    <td data-field="mep-lln">--</td>
+                                    <td data-field="mep-actual">--</td>
+                                    <td data-field="mep-percent">--</td>
+                                    <td data-field="mep-zscore">--</td>
+                                    <td data-field="mep-status"><span class="status status-empty">--</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="parameter">SNIP</td>
+                                    <td data-field="snip-predicted">--</td>
+                                    <td data-field="snip-lln">--</td>
+                                    <td data-field="snip-actual">--</td>
+                                    <td data-field="snip-percent">--</td>
+                                    <td data-field="snip-zscore">--</td>
+                                    <td data-field="snip-status"><span class="status status-empty">--</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
+                <section class="formula-panel" aria-labelledby="formula-title">
+                    <h2 id="formula-title">Используемые формулы и источники</h2>
 
-            </div>
+                    <div class="formula-grid">
+                        <article class="formula-card">
+                            <h3>MIP, Black &amp; Hyatt, 1969</h3>
+                            <ul>
+                                <li>Мужчины 20-54 года: Predicted = 124; SD = 22; LLN = 80 cmH₂O.</li>
+                                <li>Мужчины ≥55 лет: Predicted = 103; SD = 16; LLN = 71 cmH₂O.</li>
+                                <li>Женщины 20-54 года: Predicted = 87; SD = 16; LLN = 55 cmH₂O.</li>
+                                <li>Женщины ≥55 лет: Predicted = 122 - 0.79 × Age; SD = 13; LLN = Predicted - 26.</li>
+                            </ul>
+                        </article>
 
-            <div class="results-section">
-                <h2 class="section-title">Predicted Values</h2>
+                        <article class="formula-card">
+                            <h3>MEP, Black &amp; Hyatt, 1969</h3>
+                            <ul>
+                                <li>Мужчины 20-54 года: Predicted = 233; SD = 42; LLN = 149 cmH₂O.</li>
+                                <li>Мужчины ≥55 лет: Predicted = 268 - 1.03 × Age; SD = 37; LLN = Predicted - 74.</li>
+                                <li>Женщины 20-54 года: Predicted = 152; SD = 27; LLN = 98 cmH₂O.</li>
+                                <li>Женщины ≥55 лет: Predicted = 210 - 1.14 × Age; SD = 20; LLN = Predicted - 40.</li>
+                            </ul>
+                        </article>
 
-                <div class="results-grid">
-                    <div class="result-item">
-                        <div class="result-label">MIP</div>
-                        <div class="result-value" id="mip-value">--</div>
-                        <div class="result-unit">cmH₂O</div>
+                        <article class="formula-card">
+                            <h3>SNIP, Kamide et al., 2009</h3>
+                            <ul>
+                                <li>Мужчины: Predicted = 104.65 - 0.67 × Age; SD = 26.61; LLN = Predicted - 43.78.</li>
+                                <li>Женщины: Predicted = 10.26 + 2.31 × BMI; SD = 19.04; LLN = Predicted - 31.32.</li>
+                            </ul>
+                        </article>
+
+                        <article class="formula-card">
+                            <h3>Z-score и интерпретация</h3>
+                            <ul>
+                                <li>% Predicted = Actual / Predicted × 100.</li>
+                                <li>Z-score = (Actual - Predicted) / SD.</li>
+                                <li>Норма: Actual ≥ LLN.</li>
+                                <li>Ниже нормы (слабость): Actual &lt; LLN.</li>
+                            </ul>
+                        </article>
                     </div>
 
-                    <div class="result-item">
-                        <div class="result-label">MEP</div>
-                        <div class="result-value" id="mep-value">--</div>
-                        <div class="result-unit">cmH₂O</div>
-                    </div>
-
-                    <div class="result-item">
-                        <div class="result-label">SNIP</div>
-                        <div class="result-value" id="snip-value">--</div>
-                        <div class="result-unit">cmH₂O</div>
-                    </div>
-                </div>
+                    <p class="source-note">Возраст 18-19 лет обрабатывается в младшей взрослой группе, так как для MIP/MEP в заданных формулах приведены нормативы 20-54 и ≥55 лет. Статус рассчитывается по указанному LLN для каждого параметра, без градаций тяжести.</p>
+                </section>
             </div>
-
-            <div class="measured-section">
-                <h2 class="section-title">Actual Values</h2>
-
-                <div class="form-group">
-                    <label for="actual-mip">Actual MIP (cmH₂O)</label>
-                    <input type="number" id="actual-mip" step="0.1" min="0" placeholder="Enter value">
-                </div>
-
-                <div class="form-group">
-                    <label for="actual-mep">Actual MEP (cmH₂O)</label>
-                    <input type="number" id="actual-mep" step="0.1" min="0" placeholder="Enter value">
-                </div>
-
-                <div class="form-group">
-                    <label for="actual-snip">Actual SNIP (cmH₂O)</label>
-                    <input type="number" id="actual-snip" step="0.1" min="0" placeholder="Enter value">
-                </div>
-            </div>
-
-        </div>
-
-        <div class="zscore-section">
-            <h2 class="section-title">Respiratory Muscle Strength</h2>
-
-            <div class="results-grid">
-                <div class="result-item">
-                    <div class="result-label">MIP Z-score</div>
-                    <div class="result-value" id="mip-zscore">--</div>
-                    <div class="result-unit">SD</div>
-                    <div class="zscore-result" id="mip-interpretation">--</div>
-                </div>
-
-                <div class="result-item">
-                    <div class="result-label">MEP Z-score</div>
-                    <div class="result-value" id="mep-zscore">--</div>
-                    <div class="result-unit">SD</div>
-                    <div class="zscore-result" id="mep-interpretation">--</div>
-                </div>
-
-                <div class="result-item">
-                    <div class="result-label">SNIP Z-score</div>
-                    <div class="result-value" id="snip-zscore">--</div>
-                    <div class="result-unit">SD</div>
-                    <div class="zscore-result" id="snip-interpretation">--</div>
-                </div>
-            </div>
-        </div>
-
-                <div class="formulas-section">
-            <h2 class="section-title">Calculation Formulas</h2>
-
-            <div class="formula-item">
-                <div class="formula-title">Predicted values for men:</div>
-                <div>MIP = 137 - 0.57 × age</div>
-                <div>MEP = 179.9 - 0.67 × age</div>
-                <div>SNIP = 63.5 + 0.17 × age + 1.03 × BMI</div>
-            </div>
-
-            <div class="formula-item">
-                <div class="formula-title">Predicted values for women:</div>
-                <div>MIP = 107.3 - 0.4 × age</div>
-                <div>MEP = 127.4 - 0.43 × age</div>
-                <div>SNIP = 23.8 - 0.56 × age + 3.27 × BMI</div>
-            </div>
-
-            <div class="formula-item">
-                <div class="formula-title">Z-score (respiratory muscle strength):</div>
-                <div>z = (Actual value - Predicted value) / Standard deviation</div>
-            </div>
-
-            <div class="formula-item">
-                <div class="formula-title">Standard deviations:</div>
-                <div>Women: SD ≈ 20.62 cmH₂O</div>
-                <div>Men: SD ≈ 30.59 cmH₂O</div>
-            </div>
-
-            <div class="formula-item">
-                <div class="formula-title">Z-score interpretation:</div>
-                <div>z ≥ -1.645 — Normal</div>
-                <div>z from -1.65 to -2.5 — Mild muscle weakness</div>
-                <div>z from -2.51 to -4.0 — Moderate</div>
-                <div>z < -4.1 — Severe</div>
-            </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script>
-        function calculateResults() {
-            // Clear previous error messages
-            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+        const PARAMETERS = ["mip", "mep", "snip"];
 
-            // Get input values
+        const inputs = {
+            form: document.getElementById("calculator-form"),
+            age: document.getElementById("age"),
+            bmi: document.getElementById("bmi"),
+            actualMip: document.getElementById("actual-mip"),
+            actualMep: document.getElementById("actual-mep"),
+            actualSnip: document.getElementById("actual-snip"),
+            reset: document.getElementById("reset-button")
+        };
+
+        function getNumberValue(element) {
+            if (element.value.trim() === "") {
+                return null;
+            }
+
+            const value = Number(element.value);
+            return Number.isFinite(value) ? value : null;
+        }
+
+        function setError(id, isVisible) {
+            document.getElementById(id).classList.toggle("visible", isVisible);
+        }
+
+        function validateInputs() {
             const gender = document.querySelector('input[name="gender"]:checked');
-            const age = document.getElementById('age').value;
-            const bmi = document.getElementById('bmi').value;
+            const age = getNumberValue(inputs.age);
+            const bmi = getNumberValue(inputs.bmi);
 
-            let hasError = false;
+            const genderError = !gender;
+            const ageError = age === null || age < 18 || age > 85;
+            const bmiError = bmi === null || bmi <= 0;
 
-            // Validate inputs
-            if (!gender) {
-                document.getElementById('gender-error').style.display = 'block';
-                hasError = true;
+            setError("gender-error", genderError);
+            setError("age-error", ageError);
+            setError("bmi-error", bmiError);
+
+            if (genderError || ageError || bmiError) {
+                return null;
             }
 
-            if (!age || age < 1 || age > 120 || parseFloat(age) <= 0) {
-                document.getElementById('age-error').style.display = 'block';
-                hasError = true;
+            return {
+                gender: gender.value,
+                age,
+                bmi
+            };
+        }
+
+        function getReferenceValues(gender, age, bmi) {
+            const isMale = gender === "male";
+            const isOlder = age >= 55;
+
+            let mip;
+            let mep;
+
+            if (isMale) {
+                mip = isOlder
+                    ? { predicted: 103, sd: 16, lln: 71 }
+                    : { predicted: 124, sd: 22, lln: 80 };
+
+                mep = isOlder
+                    ? withDerivedLLN(268 - 1.03 * age, 37, 74)
+                    : { predicted: 233, sd: 42, lln: 149 };
+            } else {
+                mip = isOlder
+                    ? withDerivedLLN(122 - 0.79 * age, 13, 26)
+                    : { predicted: 87, sd: 16, lln: 55 };
+
+                mep = isOlder
+                    ? withDerivedLLN(210 - 1.14 * age, 20, 40)
+                    : { predicted: 152, sd: 27, lln: 98 };
             }
 
-            if (!bmi || bmi < 10 || bmi > 50 || parseFloat(bmi) <= 0) {
-                document.getElementById('bmi-error').style.display = 'block';
-                hasError = true;
+            const snip = isMale
+                ? withDerivedLLN(104.65 - 0.67 * age, 26.61, 43.78)
+                : withDerivedLLN(10.26 + 2.31 * bmi, 19.04, 31.32);
+
+            return { mip, mep, snip };
+        }
+
+        function withDerivedLLN(predicted, sd, llnOffset) {
+            return {
+                predicted,
+                sd,
+                lln: predicted - llnOffset
+            };
+        }
+
+        function getActualValues() {
+            return {
+                mip: getNumberValue(inputs.actualMip),
+                mep: getNumberValue(inputs.actualMep),
+                snip: getNumberValue(inputs.actualSnip)
+            };
+        }
+
+        function calculateMetric(reference, actual) {
+            if (actual === null) {
+                return {
+                    predicted: reference.predicted,
+                    lln: reference.lln,
+                    actual: null,
+                    percentPredicted: null,
+                    zScore: null,
+                    isNormal: null
+                };
             }
 
-            if (hasError) {
+            return {
+                predicted: reference.predicted,
+                lln: reference.lln,
+                actual,
+                percentPredicted: (actual / reference.predicted) * 100,
+                zScore: (actual - reference.predicted) / reference.sd,
+                isNormal: actual >= reference.lln
+            };
+        }
+
+        function calculateResults() {
+            const patient = validateInputs();
+
+            if (!patient) {
+                clearReferenceResults();
                 return;
             }
 
-            // Convert to numbers
-            const ageNum = parseFloat(age);
-            const bmiNum = parseFloat(bmi);
-            const isMale = gender.value === 'male';
+            const references = getReferenceValues(patient.gender, patient.age, patient.bmi);
+            const actualValues = getActualValues();
 
-            // Calculate predicted values (должные показатели)
-            let predictedMip, predictedMep, predictedSnip;
-
-            if (isMale) {
-                // Formulas for men
-                predictedMip = 137 - 0.57 * ageNum;
-                predictedMep = 179.9 - 0.67 * ageNum;
-                predictedSnip = 63.5 + 0.17 * ageNum + 1.03 * bmiNum;
-            } else {
-                // Formulas for women
-                predictedMip = 107.3 - 0.4 * ageNum;
-                predictedMep = 127.4 - 0.43 * ageNum;
-                predictedSnip = 23.8 - 0.56 * ageNum + 3.27 * bmiNum;
-            }
-
-            // Display predicted results with animation
-            animateResult('mip-value', predictedMip.toFixed(1));
-            animateResult('mep-value', predictedMep.toFixed(1));
-            animateResult('snip-value', predictedSnip.toFixed(1));
-
-            // Calculate Z-scores if actual values are provided
-            calculateZScores(predictedMip, predictedMep, predictedSnip, isMale);
-        }
-
-        function calculateZScores(predictedMip, predictedMep, predictedSnip, isMale) {
-            // Get actual values
-            const actualMip = document.getElementById('actual-mip').value;
-            const actualMep = document.getElementById('actual-mep').value;
-            const actualSnip = document.getElementById('actual-snip').value;
-
-            // Standard deviations
-            const sd = isMale ? 30.59 : 20.62;
-
-            // Calculate and display Z-scores
-            if (actualMip) {
-                const mipZScore = (parseFloat(actualMip) - predictedMip) / sd;
-                animateResult('mip-zscore', mipZScore.toFixed(2));
-                updateInterpretation('mip-interpretation', mipZScore);
-            } else {
-                document.getElementById('mip-zscore').textContent = '--';
-                document.getElementById('mip-interpretation').textContent = '--';
-                document.getElementById('mip-interpretation').className = 'zscore-result';
-            }
-
-            if (actualMep) {
-                const mepZScore = (parseFloat(actualMep) - predictedMep) / sd;
-                animateResult('mep-zscore', mepZScore.toFixed(2));
-                updateInterpretation('mep-interpretation', mepZScore);
-            } else {
-                document.getElementById('mep-zscore').textContent = '--';
-                document.getElementById('mep-interpretation').textContent = '--';
-                document.getElementById('mep-interpretation').className = 'zscore-result';
-            }
-
-            if (actualSnip) {
-                const snipZScore = (parseFloat(actualSnip) - predictedSnip) / sd;
-                animateResult('snip-zscore', snipZScore.toFixed(2));
-                updateInterpretation('snip-interpretation', snipZScore);
-            } else {
-                document.getElementById('snip-zscore').textContent = '--';
-                document.getElementById('snip-interpretation').textContent = '--';
-                document.getElementById('snip-interpretation').className = 'zscore-result';
-            }
-        }
-
-                function updateInterpretation(elementId, zScore) {
-            const element = document.getElementById(elementId);
-
-            if (zScore >= -1.645) {
-                element.textContent = 'Normal';
-                element.className = 'zscore-result zscore-normal';
-            } else if (zScore >= -2.5) {
-                element.textContent = 'Mild muscle weakness';
-                element.className = 'zscore-result zscore-mild';
-            } else if (zScore >= -4.0) {
-                element.textContent = 'Moderate';
-                element.className = 'zscore-result zscore-moderate';
-            } else {
-                element.textContent = 'Severe';
-                element.className = 'zscore-result zscore-severe';
-            }
-        }
-
-        function animateResult(elementId, value) {
-            const element = document.getElementById(elementId);
-            element.style.transform = 'scale(0.8)';
-            element.style.opacity = '0.5';
-
-            setTimeout(() => {
-                element.textContent = value;
-                element.style.transform = 'scale(1)';
-                element.style.opacity = '1';
-                element.style.transition = 'all 0.3s ease';
-            }, 150);
-        }
-
-                // Function to validate positive numbers
-        function validatePositiveNumber(input) {
-            const value = parseFloat(input.value);
-            if (input.value && (isNaN(value) || value < 0)) {
-                input.value = '';
-            }
-        }
-
-                // Auto-calculate on input change
-        document.querySelectorAll('input').forEach(input => {
-            input.addEventListener('input', () => {
-                // Validate positive numbers for all numeric inputs
-                if (input.type === 'number') {
-                    validatePositiveNumber(input);
-                }
-
-                // Auto-calculate when basic inputs change
-                if (input.id === 'age' || input.id === 'bmi' || input.name === 'gender') {
-                    calculateResults();
-                }
-
-                // Recalculate Z-scores when actual values change
-                if (input.id.startsWith('actual-')) {
-                    const predicted = {
-                        mip: parseFloat(document.getElementById('mip-value').textContent),
-                        mep: parseFloat(document.getElementById('mep-value').textContent),
-                        snip: parseFloat(document.getElementById('snip-value').textContent)
-                    };
-
-                    if (!isNaN(predicted.mip)) {
-                        const gender = document.querySelector('input[name="gender"]:checked');
-                        if (gender) {
-                            calculateZScores(predicted.mip, predicted.mep, predicted.snip, gender.value === 'male');
-                        }
-                    }
-                }
+            PARAMETERS.forEach(parameter => {
+                const result = calculateMetric(references[parameter], actualValues[parameter]);
+                renderRow(parameter, result);
             });
+        }
+
+        function clearReferenceResults() {
+            PARAMETERS.forEach(parameter => {
+                setCell(parameter, "predicted", "--");
+                setCell(parameter, "lln", "--");
+                setCell(parameter, "actual", "--");
+                setCell(parameter, "percent", "--");
+                setCell(parameter, "zscore", "--");
+                setStatus(parameter, null);
+            });
+        }
+
+        function renderRow(parameter, result) {
+            setCell(parameter, "predicted", formatNumber(result.predicted));
+            setCell(parameter, "lln", formatNumber(result.lln));
+            setCell(parameter, "actual", result.actual === null ? "--" : formatNumber(result.actual));
+            setCell(parameter, "percent", result.percentPredicted === null ? "--" : `${formatNumber(result.percentPredicted)}%`);
+            setCell(parameter, "zscore", result.zScore === null ? "--" : formatNumber(result.zScore, 2));
+            setStatus(parameter, result.isNormal);
+        }
+
+        function setCell(parameter, field, value) {
+            document.querySelector(`[data-field="${parameter}-${field}"]`).textContent = value;
+        }
+
+        function setStatus(parameter, isNormal) {
+            const cell = document.querySelector(`[data-field="${parameter}-status"]`);
+
+            if (isNormal === null) {
+                cell.innerHTML = '<span class="status status-empty">--</span>';
+                return;
+            }
+
+            const className = isNormal ? "status-normal" : "status-reduced";
+            const label = isNormal ? "Норма / Normal" : "Ниже нормы (слабость) / Below LLN";
+            cell.innerHTML = `<span class="status ${className}">${label}</span>`;
+        }
+
+        function formatNumber(value, digits = 1) {
+            return Number(value).toFixed(digits);
+        }
+
+        function sanitizePositiveNumber(event) {
+            const input = event.target;
+            const value = getNumberValue(input);
+
+            if (value !== null && value < 0) {
+                input.value = "";
+            }
+        }
+
+        inputs.form.addEventListener("submit", event => {
+            event.preventDefault();
+            calculateResults();
         });
+
+        document.querySelectorAll("input").forEach(input => {
+            input.addEventListener("input", event => {
+                if (event.target.type === "number") {
+                    sanitizePositiveNumber(event);
+                }
+
+                calculateResults();
+            });
+
+            input.addEventListener("change", calculateResults);
+        });
+
+        inputs.reset.addEventListener("click", () => {
+            inputs.form.reset();
+            document.getElementById("gender-male").checked = true;
+            document.querySelectorAll(".error-message").forEach(error => error.classList.remove("visible"));
+            clearReferenceResults();
+        });
+
+        clearReferenceResults();
     </script>
 </body>
 </html>
